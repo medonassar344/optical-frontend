@@ -62,165 +62,159 @@ export default function Settings() {
     };
 
     return (
-        <div className="max-w-5xl mx-auto space-y-16 pb-20 animate-reveal">
+        <div className="max-w-5xl mx-auto space-y-10 pb-20 animate-reveal">
             {/* Header */}
             <div className="flex justify-between items-end">
-                <div className="space-y-3">
-                    <h1 className="text-5xl font-black text-white tracking-tighter uppercase leading-none">
+                <div className="space-y-2">
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
                         {t.nav.settings}
-                        <span className="block text-xs font-bold text-indigo-500 tracking-[0.4em] mt-4 opacity-70">Control Center</span>
                     </h1>
+                    <p className="text-sm font-medium text-slate-500 uppercase tracking-wider">Control Center</p>
                 </div>
                 {isInitialLoading && (
-                    <div className="flex items-center gap-3 bg-white/5 px-6 py-3 rounded-2xl border border-white/10">
-                        <div className="w-2 h-2 rounded-full bg-indigo-500 animate-pulse shadow-[0_0_10px_rgba(129,140,248,0.5)]"></div>
-                        <span className="text-[10px] font-black text-gray-500 uppercase tracking-widest">{t.settings.syncing}</span>
+                    <div className="flex items-center gap-3 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm">
+                        <div className="w-2 h-2 rounded-full bg-indigo-600 animate-pulse"></div>
+                        <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">{t.settings.syncing}</span>
                     </div>
                 )}
             </div>
 
             {/* Notification */}
             {message.text && (
-                <div className={`p-6 rounded-[2rem] border animate-reveal flex items-center gap-4 ${message.type === 'success'
-                        ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                        : 'bg-red-500/10 border-red-500/20 text-red-400'
+                <div className={`p-4 rounded-xl border animate-reveal flex items-center gap-4 ${message.type === 'success'
+                        ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                        : 'bg-red-50 border-red-200 text-red-700'
                     }`}>
-                    <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${message.type === 'success' ? 'bg-emerald-500/20' : 'bg-red-500/20'
+                    <div className={`w-8 h-8 rounded-lg flex items-center justify-center font-bold ${message.type === 'success' ? 'bg-emerald-100 text-emerald-600' : 'bg-red-100 text-red-600'
                         }`}>
                         {message.type === 'success' ? '✓' : '!'}
                     </div>
-                    <p className="text-xs font-black uppercase tracking-widest">{message.text}</p>
+                    <p className="text-sm font-semibold">{message.text}</p>
                 </div>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                 {/* Profile Information */}
-                <div className="glass-card p-10 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 blur-[100px] -mr-32 -mt-32 group-hover:bg-indigo-500/10 transition-all"></div>
+                <div className="card p-8 flex flex-col">
+                    <div className="flex items-center gap-4 mb-8">
+                        <div className="w-12 h-12 rounded-xl bg-indigo-50 flex items-center justify-center text-xl text-indigo-600">
+                            👤
+                        </div>
+                        <h2 className="text-lg font-bold text-slate-900 uppercase tracking-tight">{t.settings.profileInfo}</h2>
+                    </div>
 
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-6 mb-12">
-                            <div className="w-16 h-16 rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center text-2xl">
-                                👤
-                            </div>
-                            <h2 className="text-xl font-black text-white uppercase tracking-tighter">{t.settings.profileInfo}</h2>
+                    <form onSubmit={handleProfileUpdate} className="space-y-6 flex-1 flex flex-col">
+                        <div className="space-y-2">
+                            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">{t.common.fullName}</label>
+                            <input
+                                type="text"
+                                className="input-field"
+                                value={profileData.name}
+                                onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
+                                required
+                                disabled={loading}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">{t.common.email}</label>
+                            <input
+                                type="email"
+                                className="input-field"
+                                value={profileData.email}
+                                onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
+                                required
+                                disabled={loading}
+                            />
                         </div>
 
-                        <form onSubmit={handleProfileUpdate} className="space-y-8">
-                            <div className="space-y-3">
-                                <label className="text-[10px] font-black text-gray-600 uppercase tracking-[0.3em] ml-2">{t.common.fullName}</label>
-                                <input
-                                    type="text"
-                                    className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-sm font-bold text-white focus:border-indigo-500/50 outline-none transition-all"
-                                    value={profileData.name}
-                                    onChange={(e) => setProfileData({ ...profileData, name: e.target.value })}
-                                    required
-                                    disabled={loading}
-                                />
-                            </div>
-                            <div className="space-y-3">
-                                <label className="text-[10px] font-black text-gray-600 uppercase tracking-[0.3em] ml-2">{t.common.email}</label>
-                                <input
-                                    type="email"
-                                    className="w-full bg-white/5 border border-white/10 p-5 rounded-2xl text-sm font-bold text-white focus:border-indigo-500/50 outline-none transition-all"
-                                    value={profileData.email}
-                                    onChange={(e) => setProfileData({ ...profileData, email: e.target.value })}
-                                    required
-                                    disabled={loading}
-                                />
-                            </div>
-
+                        <div className="mt-auto pt-6">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full bg-indigo-600 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-[0.3em] shadow-2xl shadow-indigo-600/30 hover:bg-indigo-500 hover:scale-[1.02] active:scale-95 transition-all disabled:opacity-50 disabled:grayscale mt-4"
+                                className="w-full btn-primary py-3 uppercase tracking-wider text-sm"
                             >
                                 {loading ? t.common.saving : t.settings.updateProfile}
                             </button>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
 
                 {/* Change Password */}
-                <div className="glass-card p-10 relative overflow-hidden group">
-                    <div className="absolute top-0 right-0 w-64 h-64 bg-red-500/5 blur-[100px] -mr-32 -mt-32 group-hover:bg-red-500/10 transition-all"></div>
+                <div className="card p-8 flex flex-col">
+                    <div className="flex items-center gap-4 mb-8">
+                        <div className="w-12 h-12 rounded-xl bg-red-50 flex items-center justify-center text-xl text-red-600">
+                            🔒
+                        </div>
+                        <h2 className="text-lg font-bold text-slate-900 uppercase tracking-tight">{t.settings.security}</h2>
+                    </div>
 
-                    <div className="relative z-10">
-                        <div className="flex items-center gap-6 mb-12">
-                            <div className="w-16 h-16 rounded-[1.5rem] bg-white/5 border border-white/10 flex items-center justify-center text-2xl">
-                                🔒
-                            </div>
-                            <h2 className="text-xl font-black text-white uppercase tracking-tighter">{t.settings.security}</h2>
+                    <form onSubmit={handlePasswordUpdate} className="space-y-5 flex-1 flex flex-col">
+                        <div className="space-y-2">
+                            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">{t.settings.currentPassword}</label>
+                            <input
+                                type="password"
+                                className="input-field"
+                                value={passwordData.current_password}
+                                onChange={(e) => setPasswordData({ ...passwordData, current_password: e.target.value })}
+                                required
+                                disabled={loading}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">{t.settings.newPassword}</label>
+                            <input
+                                type="password"
+                                className="input-field"
+                                value={passwordData.password}
+                                onChange={(e) => setPasswordData({ ...passwordData, password: e.target.value })}
+                                required
+                                disabled={loading}
+                                minLength={8}
+                            />
+                        </div>
+                        <div className="space-y-2">
+                            <label className="block text-xs font-bold text-slate-600 uppercase tracking-wider">{t.settings.confirmNewPassword}</label>
+                            <input
+                                type="password"
+                                className="input-field"
+                                value={passwordData.password_confirmation}
+                                onChange={(e) => setPasswordData({ ...passwordData, password_confirmation: e.target.value })}
+                                required
+                                disabled={loading}
+                            />
                         </div>
 
-                        <form onSubmit={handlePasswordUpdate} className="space-y-6">
-                            <div className="space-y-3">
-                                <label className="text-[10px] font-black text-gray-600 uppercase tracking-[0.3em] ml-2">{t.settings.currentPassword}</label>
-                                <input
-                                    type="password"
-                                    className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-sm font-bold text-white focus:border-indigo-500/50 outline-none transition-all"
-                                    value={passwordData.current_password}
-                                    onChange={(e) => setPasswordData({ ...passwordData, current_password: e.target.value })}
-                                    required
-                                    disabled={loading}
-                                />
-                            </div>
-                            <div className="space-y-3">
-                                <label className="text-[10px] font-black text-gray-600 uppercase tracking-[0.3em] ml-2">{t.settings.newPassword}</label>
-                                <input
-                                    type="password"
-                                    className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-sm font-bold text-white focus:border-indigo-500/50 outline-none transition-all"
-                                    value={passwordData.password}
-                                    onChange={(e) => setPasswordData({ ...passwordData, password: e.target.value })}
-                                    required
-                                    disabled={loading}
-                                    minLength={8}
-                                />
-                            </div>
-                            <div className="space-y-3">
-                                <label className="text-[10px] font-black text-gray-600 uppercase tracking-[0.3em] ml-2">{t.settings.confirmNewPassword}</label>
-                                <input
-                                    type="password"
-                                    className="w-full bg-white/5 border border-white/10 p-4 rounded-2xl text-sm font-bold text-white focus:border-indigo-500/50 outline-none transition-all"
-                                    value={passwordData.password_confirmation}
-                                    onChange={(e) => setPasswordData({ ...passwordData, password_confirmation: e.target.value })}
-                                    required
-                                    disabled={loading}
-                                />
-                            </div>
-
+                        <div className="mt-auto pt-6">
                             <button
                                 type="submit"
                                 disabled={loading}
-                                className="w-full bg-white/[0.02] border border-white/10 text-white py-5 rounded-[2rem] font-black text-xs uppercase tracking-[0.3em] hover:bg-white/10 hover:border-white/20 active:scale-95 transition-all disabled:opacity-50 disabled:grayscale mt-6"
+                                className="w-full btn-secondary py-3 uppercase tracking-wider text-sm text-slate-700 hover:text-slate-900"
                             >
                                 {loading ? t.settings.changing : t.settings.changePassword}
                             </button>
-                        </form>
-                    </div>
+                        </div>
+                    </form>
                 </div>
             </div>
 
             {/* Footer / Account Stats */}
-            <div className="glass-card p-12 border-none bg-indigo-600 shadow-2xl shadow-indigo-600/40 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-white/10 blur-[100px] -mr-40 -mt-40 rounded-full"></div>
+            <div className="card p-10 bg-indigo-50 border-indigo-100 flex flex-col md:flex-row justify-between items-center gap-8 relative overflow-hidden">
+                <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-100 rounded-full blur-3xl -mr-20 -mt-20"></div>
+                
+                <div className="relative z-10 space-y-2 text-center md:text-left">
+                    <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest">Logged in as</p>
+                    <h3 className="text-2xl font-bold text-indigo-900 uppercase">{user?.name}</h3>
+                    <p className="text-sm font-semibold text-indigo-600">{user?.email}</p>
+                </div>
 
-                <div className="relative z-10 flex flex-col md:flex-row justify-between items-center gap-10">
-                    <div className="space-y-3 text-center md:text-left">
-                        <p className="text-[10px] font-black text-white/60 uppercase tracking-[0.4em]">Logged in as</p>
-                        <h3 className="text-3xl font-black text-white tracking-tighter uppercase">{user?.name}</h3>
-                        <p className="text-xs font-bold text-white/40 tracking-widest">{user?.email}</p>
+                <div className="relative z-10 grid grid-cols-2 gap-8">
+                    <div className="text-center md:text-right">
+                        <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">Access Level</p>
+                        <p className="text-lg font-bold text-indigo-900">ADMINISTRATOR</p>
                     </div>
-
-                    <div className="grid grid-cols-2 gap-10">
-                        <div className="text-center md:text-right">
-                            <p className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Access Level</p>
-                            <p className="text-xl font-black text-white">ADMINISTRATOR</p>
-                        </div>
-                        <div className="text-center md:text-right">
-                            <p className="text-[9px] font-black text-white/40 uppercase tracking-widest mb-1">Session ID</p>
-                            <p className="text-xl font-black text-white font-mono">#{Math.random().toString(36).substring(7).toUpperCase()}</p>
-                        </div>
+                    <div className="text-center md:text-right">
+                        <p className="text-xs font-bold text-indigo-400 uppercase tracking-widest mb-1">Session ID</p>
+                        <p className="text-lg font-bold text-indigo-900 font-mono">#{Math.random().toString(36).substring(7).toUpperCase()}</p>
                     </div>
                 </div>
             </div>

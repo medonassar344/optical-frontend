@@ -7,7 +7,7 @@ export default function Safe() {
     const [payments, setPayments] = useState([]);
     const [totalInSafe, setTotalInSafe] = useState(0);
     const [loading, setLoading] = useState(true);
-    const [filter, setFilter] = useState('all'); // all, initial, debt_payment
+    const [filter, setFilter] = useState('all'); // all, initial, debt_payment, manual
     const [expandedMonths, setExpandedMonths] = useState({});
     const [expandedDays, setExpandedDays] = useState({});
     const [showManualModal, setShowManualModal] = useState(false);
@@ -111,43 +111,42 @@ export default function Safe() {
     const toggleDay = (key) => setExpandedDays(prev => ({ ...prev, [key]: !prev[key] }));
 
     if (loading) return (
-        <div className="flex flex-col items-center justify-center h-96 gap-4">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600"></div>
-            <p className="text-gray-500 font-medium">{t.safe.loadingSafe}</p>
+        <div className="flex flex-col items-center justify-center h-64 gap-4">
+            <div className="w-10 h-10 border-4 border-indigo-100 border-t-indigo-600 rounded-full animate-spin"></div>
+            <p className="text-slate-500 font-medium text-sm">{t.safe.loadingSafe}</p>
         </div>
     );
 
     return (
-        <div className="space-y-12 pb-20 max-w-7xl mx-auto animate-reveal">
+        <div className="space-y-8 pb-16 max-w-7xl mx-auto animate-reveal">
             {/* Header / Top Stats */}
-            <div className="flex flex-col lg:flex-row justify-between items-end gap-10">
-                <div className="space-y-3">
-                    <h1 className="text-5xl font-black text-white tracking-tighter uppercase leading-none">
+            <div className="flex flex-col lg:flex-row justify-between items-start lg:items-end gap-6">
+                <div>
+                    <h1 className="text-3xl font-bold text-slate-900 tracking-tight">
                         {t.nav.safe}
-                        <span className="block text-xs font-bold text-indigo-500 tracking-[0.4em] mt-4 opacity-70">{t.safe.description}</span>
                     </h1>
+                    <p className="text-sm font-medium text-slate-500 mt-2">{t.safe.description}</p>
                 </div>
 
-                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-6 w-full lg:w-auto">
-                    <div className="glass-card flex-1 min-w-[280px] p-8 relative overflow-hidden group">
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-indigo-500/10 blur-[60px] -mr-16 -mt-16 group-hover:bg-indigo-500/20 transition-all"></div>
-                        <p className="text-[10px] font-black text-gray-500 uppercase tracking-[0.3em] mb-2">{t.safe.totalBalance}</p>
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-4 w-full lg:w-auto">
+                    <div className="card flex-1 min-w-[280px] p-6 relative overflow-hidden bg-white">
+                        <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-2">{t.safe.totalBalance}</p>
                         <div className="flex items-end gap-3">
-                            <span className="text-4xl font-black text-white tracking-tighter">${parseFloat(totalInSafe).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            <span className="text-xs font-bold text-emerald-400 mb-1.5 uppercase tracking-widest">{t.dashboard.live}</span>
+                            <span className="text-3xl font-bold text-slate-900 tracking-tight">${parseFloat(totalInSafe).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="text-xs font-bold text-emerald-600 mb-1.5 uppercase tracking-widest">{t.dashboard.live}</span>
                         </div>
                     </div>
                     <button
                         onClick={() => setShowManualModal(true)}
-                        className="bg-indigo-600 hover:bg-indigo-500 text-white px-10 py-6 rounded-3xl font-black transition-all shadow-2xl shadow-indigo-600/30 active:scale-95 uppercase tracking-[0.2em] text-xs h-fit"
+                        className="btn-primary py-6 px-8 text-sm h-fit shadow-md whitespace-nowrap"
                     >
-                        {t.safe.addEntry}
+                        + {t.safe.addEntry}
                     </button>
                 </div>
             </div>
 
             {/* Filters */}
-            <div className="flex flex-wrap gap-4 items-center bg-white/[0.02] border border-white/5 p-2 rounded-[2rem] w-fit">
+            <div className="flex flex-wrap gap-2 items-center bg-white border border-slate-200 p-2 rounded-xl w-fit shadow-sm">
                 <FilterBtn label={t.safe.allStreams} active={filter === 'all'} onClick={() => setFilter('all')} />
                 <FilterBtn label={t.safe.newOrders} active={filter === 'initial'} onClick={() => setFilter('initial')} />
                 <FilterBtn label={t.safe.remaining} active={filter === 'debt_payment'} onClick={() => setFilter('debt_payment')} />
@@ -156,120 +155,120 @@ export default function Safe() {
 
             {/* Safe Content */}
             {Object.keys(groupedData).length === 0 ? (
-                <div className="p-32 text-center glass-card border-dashed">
-                    <p className="text-[10px] font-black text-gray-600 uppercase tracking-[0.4em] mb-4">Empty Vault</p>
-                    <p className="text-gray-500 font-bold italic">{t.safe.noMatches}</p>
+                <div className="p-16 text-center card bg-slate-50 border-dashed">
+                    <div className="text-4xl mb-4 text-slate-300">🏦</div>
+                    <p className="text-sm font-bold text-slate-500 uppercase tracking-widest mb-1">Empty Vault</p>
+                    <p className="text-slate-400 font-medium text-sm">{t.safe.noMatches}</p>
                 </div>
             ) : (
-                <div className="space-y-12">
+                <div className="space-y-6">
                     {Object.entries(groupedData).map(([monthKey, monthData], mIdx) => (
-                        <div key={monthKey} className="space-y-6 animate-reveal" style={{ animationDelay: `${mIdx * 0.1}s` }}>
+                        <div key={monthKey} className="space-y-4 animate-reveal" style={{ animationDelay: `${mIdx * 0.1}s` }}>
                             {/* Month Header */}
                             <button
                                 onClick={() => toggleMonth(monthKey)}
-                                className={`w-full group relative overflow-hidden transition-all duration-500 rounded-[3rem] border ${expandedMonths[monthKey]
-                                    ? 'bg-indigo-600 border-indigo-500 shadow-2xl shadow-indigo-600/20'
-                                    : 'bg-white/[0.02] border-white/5 hover:bg-white/[0.04] hover:border-white/10'
+                                className={`w-full group relative overflow-hidden transition-all duration-300 rounded-2xl border ${expandedMonths[monthKey]
+                                    ? 'bg-indigo-600 border-indigo-700 shadow-md'
+                                    : 'bg-white border-slate-200 hover:border-indigo-300 shadow-sm'
                                     }`}
                             >
-                                <div className="flex justify-between items-center p-10 relative z-10">
-                                    <div className="flex items-center gap-10">
-                                        <div className={`w-16 h-16 rounded-[1.5rem] flex items-center justify-center text-2xl transition-all ${expandedMonths[monthKey] ? 'bg-white/20' : 'bg-white/5'}`}>
-                                            📅
+                                <div className="flex justify-between items-center p-6 relative z-10">
+                                    <div className="flex items-center gap-6">
+                                        <div className={`w-12 h-12 rounded-xl flex items-center justify-center text-xl transition-all ${expandedMonths[monthKey] ? 'bg-indigo-500/50 text-white' : 'bg-indigo-50 text-indigo-600'}`}>
+                                            🏦
                                         </div>
                                         <div className="text-left">
-                                            <h2 className={`text-2xl font-black tracking-tighter uppercase ${expandedMonths[monthKey] ? 'text-white' : 'text-white/80'}`}>{monthKey}</h2>
-                                            <p className={`text-[9px] font-black uppercase tracking-[0.3em] mt-1 ${expandedMonths[monthKey] ? 'text-indigo-200' : 'text-gray-500'}`}>
+                                            <h2 className={`text-xl font-bold tracking-tight uppercase ${expandedMonths[monthKey] ? 'text-white' : 'text-slate-900'}`}>{monthKey}</h2>
+                                            <p className={`text-xs font-semibold uppercase tracking-wider mt-1 ${expandedMonths[monthKey] ? 'text-indigo-200' : 'text-slate-500'}`}>
                                                 {Object.keys(monthData.days).length} {t.safe.entries} recorded
                                             </p>
                                         </div>
                                     </div>
 
-                                    <div className="flex items-center gap-12">
+                                    <div className="flex items-center gap-8">
                                         <div className="text-right">
-                                            <p className={`text-[9px] font-black uppercase tracking-[0.3em] mb-1 ${expandedMonths[monthKey] ? 'text-indigo-200' : 'text-gray-500'}`}>{t.safe.monthlyTotal}</p>
-                                            <p className={`text-3xl font-black tracking-tighter ${expandedMonths[monthKey] ? 'text-white' : 'text-indigo-400'}`}>
+                                            <p className={`text-xs font-bold uppercase tracking-wider mb-1 ${expandedMonths[monthKey] ? 'text-indigo-200' : 'text-slate-500'}`}>{t.safe.monthlyTotal}</p>
+                                            <p className={`text-2xl font-bold ${expandedMonths[monthKey] ? 'text-white' : 'text-slate-900'}`}>
                                                 ${monthData.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </p>
                                         </div>
-                                        <div className={`w-10 h-10 rounded-full border flex items-center justify-center transition-all ${expandedMonths[monthKey] ? 'border-white/30 rotate-180' : 'border-white/10 text-gray-500'}`}>
-                                            ↓
+                                        <div className={`w-8 h-8 rounded-full border flex items-center justify-center transition-transform duration-300 ${expandedMonths[monthKey] ? 'border-white/30 text-white rotate-180' : 'border-slate-200 text-slate-400'}`}>
+                                            ▼
                                         </div>
                                     </div>
                                 </div>
-                                {expandedMonths[monthKey] && <div className="absolute inset-0 bg-gradient-to-r from-transparent via-white/5 to-transparent animate-shimmer"></div>}
                             </button>
 
                             {/* Days List */}
                             {expandedMonths[monthKey] && (
-                                <div className="grid grid-cols-1 gap-6 pl-10 border-l border-white/10 animate-reveal">
+                                <div className="grid grid-cols-1 gap-4 pl-4 sm:pl-8 border-l-2 border-slate-200 ml-4 animate-reveal">
                                     {Object.entries(monthData.days).map(([dayKey, dayData], dIdx) => (
-                                        <div key={dayKey} className="space-y-4 animate-reveal" style={{ animationDelay: `${dIdx * 0.05}s` }}>
+                                        <div key={dayKey} className="space-y-3 animate-reveal" style={{ animationDelay: `${dIdx * 0.05}s` }}>
                                             {/* Day Row */}
                                             <button
                                                 onClick={() => toggleDay(dayKey)}
-                                                className={`w-full flex justify-between items-center px-8 py-6 rounded-[2rem] border transition-all ${expandedDays[dayKey]
-                                                    ? 'bg-white/5 border-white/10'
-                                                    : 'bg-transparent border-transparent hover:bg-white/[0.02]'
+                                                className={`w-full flex justify-between items-center px-6 py-4 rounded-xl border transition-all ${expandedDays[dayKey]
+                                                    ? 'bg-slate-50 border-slate-300 shadow-sm'
+                                                    : 'bg-white border-slate-200 hover:bg-slate-50'
                                                     }`}
                                             >
-                                                <div className="flex items-center gap-6">
-                                                    <div className={`w-2 h-2 rounded-full ${expandedDays[dayKey] ? 'bg-indigo-400 shadow-[0_0_10px_rgba(129,140,248,0.5)]' : 'bg-gray-700'}`}></div>
-                                                    <h3 className={`text-sm font-black uppercase tracking-widest ${expandedDays[dayKey] ? 'text-white' : 'text-gray-500'}`}>
+                                                <div className="flex items-center gap-4">
+                                                    <div className={`w-2 h-2 rounded-full ${expandedDays[dayKey] ? 'bg-indigo-600' : 'bg-slate-300'}`}></div>
+                                                    <h3 className={`text-sm font-bold uppercase tracking-wider ${expandedDays[dayKey] ? 'text-indigo-700' : 'text-slate-700'}`}>
                                                         {new Date(dayKey).toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' })}
                                                     </h3>
                                                 </div>
-                                                <div className="flex items-center gap-8">
-                                                    <span className="text-xs font-black text-indigo-400/80 tracking-tighter">${dayData.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                                                    <span className={`text-[10px] font-bold text-gray-600 transition-transform ${expandedDays[dayKey] ? 'rotate-180' : ''}`}>▼</span>
+                                                <div className="flex items-center gap-6">
+                                                    <span className="text-sm font-bold text-slate-900">${dayData.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                                    <span className={`text-xs transition-transform duration-300 ${expandedDays[dayKey] ? 'rotate-180 text-indigo-600' : 'text-slate-400'}`}>▼</span>
                                                 </div>
                                             </button>
 
                                             {/* Tables for each Day */}
                                             {expandedDays[dayKey] && (
-                                                <div className="glass-card overflow-hidden animate-reveal stagger-1">
-                                                    <table className="w-full text-left">
-                                                        <thead className="bg-white/5 text-[9px] font-black text-gray-500 uppercase tracking-[0.2em] border-b border-white/5">
+                                                <div className="card overflow-hidden animate-reveal stagger-1 ml-4 sm:ml-8">
+                                                    <table className="min-w-full text-left divide-y divide-slate-200">
+                                                        <thead className="bg-slate-50">
                                                             <tr>
-                                                                <th className="px-8 py-4">{t.safe.serialTime}</th>
-                                                                <th className="px-8 py-4">{t.safe.entity}</th>
-                                                                <th className="px-8 py-4">{t.safe.stream}</th>
-                                                                <th className="px-8 py-4">{t.safe.value}</th>
-                                                                <th className="px-8 py-4 text-right">ACTIONS</th>
+                                                                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.safe.serialTime}</th>
+                                                                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.safe.entity}</th>
+                                                                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.safe.stream}</th>
+                                                                <th className="px-6 py-4 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.safe.value}</th>
+                                                                <th className="px-6 py-4 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Actions</th>
                                                             </tr>
                                                         </thead>
-                                                        <tbody className="divide-y divide-white/5">
+                                                        <tbody className="bg-white divide-y divide-slate-200">
                                                             {dayData.payments.map((pay, pIdx) => (
-                                                                <tr key={pay.id} className="group hover:bg-white/[0.02] transition-colors animate-reveal" style={{ animationDelay: `${pIdx * 0.05}s` }}>
-                                                                    <td className="px-8 py-6">
-                                                                        <div className="font-black text-indigo-400 tracking-tighter">{pay.invoice_id ? `ORD-#${pay.invoice_id}` : t.safe.manualSafe}</div>
-                                                                        <div className="text-[10px] font-bold text-gray-600 uppercase mt-1 tracking-widest">{new Date(pay.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
-                                                                        {pay.notes && <div className="text-[10px] font-bold text-emerald-500/60 mt-2 bg-emerald-500/5 px-2 py-1 rounded w-fit">💬 {pay.notes}</div>}
+                                                                <tr key={pay.id} className="hover:bg-slate-50 transition-colors animate-reveal" style={{ animationDelay: `${pIdx * 0.05}s` }}>
+                                                                    <td className="px-6 py-4">
+                                                                        <div className="text-sm font-bold text-indigo-600">{pay.invoice_id ? `ORD-#${pay.invoice_id}` : t.safe.manualSafe}</div>
+                                                                        <div className="text-xs font-medium text-slate-500 mt-0.5">{new Date(pay.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</div>
+                                                                        {pay.notes && <div className="text-[10px] font-semibold text-slate-600 mt-2 bg-slate-100 px-2 py-1 rounded w-fit border border-slate-200">💬 {pay.notes}</div>}
                                                                     </td>
-                                                                    <td className="px-8 py-6">
-                                                                        <span className="text-sm font-black text-white group-hover:text-indigo-300 transition-colors uppercase">
+                                                                    <td className="px-6 py-4">
+                                                                        <span className="text-sm font-semibold text-slate-900 uppercase">
                                                                             {pay.invoice?.customer?.name || (pay.invoice_id ? t.safe.guestStream : t.admin)}
                                                                         </span>
                                                                     </td>
-                                                                    <td className="px-8 py-6">
-                                                                        <span className={`px-4 py-1.5 rounded-full text-[9px] font-black uppercase tracking-widest border ${pay.type === 'initial'
-                                                                            ? 'text-blue-400 bg-blue-500/5 border-blue-500/10'
+                                                                    <td className="px-6 py-4">
+                                                                        <span className={`px-2.5 py-1 rounded-md text-xs font-bold uppercase tracking-wider border ${pay.type === 'initial'
+                                                                            ? 'text-blue-700 bg-blue-50 border-blue-200'
                                                                             : pay.type === 'debt_payment'
-                                                                                ? 'text-orange-400 bg-orange-500/5 border-orange-500/10'
-                                                                                : 'text-emerald-400 bg-emerald-500/5 border-emerald-500/10'
+                                                                                ? 'text-orange-700 bg-orange-50 border-orange-200'
+                                                                                : 'text-emerald-700 bg-emerald-50 border-emerald-200'
                                                                             }`}>
                                                                             {pay.type === 'initial' ? t.safe.initial : pay.type === 'debt_payment' ? t.safe.remaining : t.safe.manual}
                                                                         </span>
                                                                     </td>
-                                                                    <td className="px-8 py-6">
-                                                                        <div className="font-black text-white text-lg tracking-tighter">+${parseFloat(pay.amount).toLocaleString()}</div>
-                                                                        <div className="text-[9px] text-gray-600 uppercase font-black tracking-[0.2em]">{pay.payment_method}</div>
+                                                                    <td className="px-6 py-4">
+                                                                        <div className="font-bold text-slate-900 text-base tracking-tight">+${parseFloat(pay.amount).toLocaleString()}</div>
+                                                                        <div className="text-xs text-slate-500 uppercase font-medium">{pay.payment_method}</div>
                                                                     </td>
-                                                                    <td className="px-8 py-6 text-right space-x-4">
+                                                                    <td className="px-6 py-4 text-right space-x-3">
                                                                         {pay.invoice_id && (
-                                                                            <button onClick={() => handleViewInvoice(pay.invoice_id)} className="text-[9px] font-black text-indigo-400/60 hover:text-white uppercase tracking-widest transition-all">{t.invoices.viewRecord}</button>
+                                                                            <button onClick={() => handleViewInvoice(pay.invoice_id)} className="text-sm font-semibold text-indigo-600 hover:text-indigo-900 transition-colors">{t.invoices.viewRecord}</button>
                                                                         )}
-                                                                        <button onClick={() => handleDeleteEntry(pay.id)} className="text-[9px] font-black text-red-500/40 hover:text-red-500 uppercase tracking-widest transition-all">{t.safe.reverseTransaction}</button>
+                                                                        <button onClick={() => handleDeleteEntry(pay.id)} className="text-sm font-semibold text-red-500 hover:text-red-700 transition-colors">{t.safe.reverseTransaction}</button>
                                                                     </td>
                                                                 </tr>
                                                             ))}
@@ -286,24 +285,25 @@ export default function Safe() {
                 </div>
             )}
 
-            {/* Manual Entry Modal */}
+            {/* Manual Entry Modal (Light Theme) */}
             {showManualModal && (
-                <div className="fixed inset-0 bg-black/80 backdrop-blur-3xl flex items-center justify-center p-6 z-[100] animate-reveal">
-                    <div className="bg-[#0f1218] border border-white/10 p-12 rounded-[3.5rem] shadow-2xl w-full max-w-md relative overflow-hidden flex flex-col max-h-[85vh]">
-                        <div className="absolute top-0 right-0 w-64 h-64 bg-indigo-500/5 blur-[100px] -mr-32 -mt-32"></div>
-                        <h2 className="text-3xl font-black text-white mb-10 tracking-tighter uppercase flex-shrink-0">{t.safe.addManualEntry}</h2>
+                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-reveal">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-md overflow-hidden flex flex-col">
+                        <div className="px-6 py-5 border-b border-slate-200 bg-slate-50">
+                            <h2 className="text-xl font-bold text-slate-900 tracking-tight uppercase">{t.safe.addManualEntry}</h2>
+                        </div>
 
-                        <form onSubmit={handleAddManualEntry} className="flex flex-col flex-1 overflow-hidden">
-                            <div className="flex-1 space-y-8 overflow-y-auto custom-scrollbar pr-4 -mr-4 pb-4">
-                                <div className="space-y-3">
-                                    <label className="text-[9px] font-black text-gray-500 uppercase tracking-widest pl-4">{t.safe.amount}</label>
+                        <form onSubmit={handleAddManualEntry} className="flex flex-col flex-1">
+                            <div className="p-6 space-y-6">
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-700 mb-2 uppercase tracking-wider">{t.safe.amount}</label>
                                     <div className="relative">
-                                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-2xl font-black text-gray-700">$</span>
+                                        <span className="absolute left-4 top-3 text-slate-400 font-bold text-lg">$</span>
                                         <input
                                             required
                                             type="number"
                                             step="0.01"
-                                            className="w-full bg-white/5 border border-white/10 p-6 pl-14 rounded-2xl text-2xl font-black text-white focus:border-indigo-500/50 outline-none transition-all placeholder:text-gray-800"
+                                            className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-xl font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow"
                                             placeholder="0.00"
                                             value={manualForm.amount}
                                             onChange={e => setManualForm({ ...manualForm, amount: e.target.value })}
@@ -311,10 +311,10 @@ export default function Safe() {
                                     </div>
                                 </div>
 
-                                <div className="space-y-3">
-                                    <label className="text-[9px] font-black text-gray-500 uppercase tracking-widest pl-4">{t.safe.notes}</label>
+                                <div>
+                                    <label className="block text-sm font-semibold text-slate-700 mb-2 uppercase tracking-wider">{t.safe.notes}</label>
                                     <textarea
-                                        className="w-full bg-white/5 border border-white/10 p-6 rounded-2xl text-sm font-bold text-white focus:border-indigo-500/50 outline-none transition-all h-32 placeholder:text-gray-800"
+                                        className="input-field h-24 resize-none"
                                         placeholder={t.safe.notes}
                                         value={manualForm.notes}
                                         onChange={e => setManualForm({ ...manualForm, notes: e.target.value })}
@@ -322,11 +322,11 @@ export default function Safe() {
                                 </div>
                             </div>
 
-                            <div className="flex gap-4 pt-6 mt-6 border-t border-white/5 flex-shrink-0">
-                                <button type="button" onClick={() => setShowManualModal(false)} className="flex-1 px-8 py-5 text-[10px] font-bold text-gray-500 hover:text-white transition-colors uppercase tracking-widest focus:outline-none">{t.common.cancel}</button>
+                            <div className="px-6 py-4 bg-slate-50 border-t border-slate-200 flex gap-4">
+                                <button type="button" onClick={() => setShowManualModal(false)} className="btn-secondary flex-1">{t.common.cancel}</button>
                                 <button
                                     disabled={isSaving}
-                                    className="flex-[2] bg-indigo-600 text-white py-5 rounded-3xl font-black text-xs hover:bg-indigo-500 transition-all shadow-2xl shadow-indigo-600/30 active:scale-95 uppercase tracking-[0.2em]"
+                                    className="btn-primary flex-[2]"
                                 >
                                     {isSaving ? t.common.loading : t.common.save}
                                 </button>
@@ -338,57 +338,55 @@ export default function Safe() {
 
             {/* Invoice Details Modal */}
             {selectedInvoice && (
-                <div className="fixed inset-0 bg-black/90 backdrop-blur-3xl flex items-center justify-center p-6 z-[110] animate-reveal">
-                    <div className="bg-[#0f1218] border border-white/10 p-12 rounded-[4rem] shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto custom-scrollbar relative animate-reveal">
-                        <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-600/5 blur-[120px] -mr-40 -mt-40"></div>
+                <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-reveal">
+                    <div className="bg-white rounded-2xl shadow-xl w-full max-w-2xl max-h-[90vh] overflow-hidden flex flex-col">
+                        <div className="flex justify-between items-start p-6 border-b border-slate-200 bg-slate-50 flex-shrink-0">
+                            <div>
+                                <h2 className="text-2xl font-bold text-slate-900 tracking-tight uppercase">{t.nav.history}</h2>
+                                <p className="text-sm font-semibold text-indigo-600 uppercase mt-1">{t.common.orderNo} #{selectedInvoice.id}</p>
+                            </div>
+                            <button
+                                onClick={() => setSelectedInvoice(null)}
+                                className="w-10 h-10 flex items-center justify-center rounded-lg hover:bg-slate-200 text-slate-500 hover:text-slate-700 transition-colors text-xl"
+                            >
+                                &times;
+                            </button>
+                        </div>
 
-                        <div className="relative z-10">
-                            <div className="flex justify-between items-start mb-12">
-                                <div>
-                                    <h2 className="text-4xl font-black text-white tracking-tighter uppercase leading-none">{t.nav.history}</h2>
-                                    <p className="text-[10px] font-black text-indigo-400 uppercase tracking-[0.4em] mt-4 opacity-70">{t.common.orderNo} #{selectedInvoice.id}</p>
+                        <div className="flex-1 overflow-y-auto p-6 custom-scrollbar">
+                            <div className="grid grid-cols-2 gap-6 mb-8">
+                                <div className="card p-5 bg-white">
+                                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{t.dashboard.customer}</p>
+                                    <p className="text-base font-bold text-slate-900 uppercase">{selectedInvoice.customer?.name || t.dashboard.guest}</p>
+                                    <p className="text-sm font-medium text-slate-500 mt-0.5">{selectedInvoice.customer?.phone}</p>
                                 </div>
-                                <button
-                                    onClick={() => setSelectedInvoice(null)}
-                                    className="w-12 h-12 flex items-center justify-center rounded-2xl bg-white/5 border border-white/10 text-gray-500 hover:text-white transition-all text-2xl"
-                                >
-                                    &times;
-                                </button>
+                                <div className="card p-5 bg-white">
+                                    <p className="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1">{t.dashboard.method}</p>
+                                    <p className="text-base font-bold text-indigo-600 uppercase">{selectedInvoice.payment_method}</p>
+                                    <p className="text-xs font-medium text-slate-500 mt-0.5">By {selectedInvoice.user?.name}</p>
+                                </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-8 mb-12">
-                                <div className="glass-card p-6 border-none bg-white/[0.03]">
-                                    <p className="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-2">{t.dashboard.customer}</p>
-                                    <p className="text-lg font-black text-white uppercase tracking-tighter">{selectedInvoice.customer?.name || t.dashboard.guest}</p>
-                                    <p className="text-xs font-bold text-gray-500 mt-1 font-mono tracking-widest">{selectedInvoice.customer?.phone}</p>
-                                </div>
-                                <div className="glass-card p-6 border-none bg-white/[0.03]">
-                                    <p className="text-[9px] font-black text-gray-500 uppercase tracking-widest mb-2">{t.dashboard.method}</p>
-                                    <p className="text-lg font-black text-indigo-400 uppercase tracking-tighter">{selectedInvoice.payment_method}</p>
-                                    <p className="text-[9px] font-black text-gray-600 uppercase tracking-widest mt-1">By {selectedInvoice.user?.name}</p>
-                                </div>
-                            </div>
-
-                            <div className="space-y-6 mb-12">
-                                <h4 className="text-[9px] font-black text-gray-600 uppercase tracking-[0.4em] text-center mb-8">{t.invoices.purchasedInventory}</h4>
-                                <div className="glass-card overflow-hidden">
-                                    <table className="w-full text-left">
-                                        <thead className="bg-white/5 text-[9px] font-black text-gray-500 uppercase tracking-widest border-b border-white/5">
+                            <div className="space-y-4 mb-8">
+                                <h4 className="text-sm font-bold text-slate-900 uppercase tracking-wider text-center">{t.invoices.purchasedInventory}</h4>
+                                <div className="card overflow-hidden">
+                                    <table className="min-w-full text-left divide-y divide-slate-200">
+                                        <thead className="bg-slate-50">
                                             <tr>
-                                                <th className="px-6 py-4">{t.invoices.article}</th>
-                                                <th className="px-6 py-4 text-center">{t.common.qty}</th>
-                                                <th className="px-6 py-4 text-right">PRICE</th>
+                                                <th className="px-4 py-3 text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.invoices.article}</th>
+                                                <th className="px-4 py-3 text-center text-xs font-semibold text-slate-500 uppercase tracking-wider">{t.common.qty}</th>
+                                                <th className="px-4 py-3 text-right text-xs font-semibold text-slate-500 uppercase tracking-wider">Price</th>
                                             </tr>
                                         </thead>
-                                        <tbody className="divide-y divide-white/5">
+                                        <tbody className="bg-white divide-y divide-slate-100">
                                             {selectedInvoice.items.map(item => (
-                                                <tr key={item.id} className="group">
-                                                    <td className="px-6 py-4">
-                                                        <div className="text-sm font-black text-white group-hover:text-indigo-300 transition-colors uppercase">{item.product?.brand} {item.product?.model_code}</div>
-                                                        <div className="text-[9px] font-black text-gray-600 uppercase mt-1 tracking-widest">{item.product?.type}</div>
+                                                <tr key={item.id} className="hover:bg-slate-50">
+                                                    <td className="px-4 py-3">
+                                                        <div className="text-sm font-semibold text-slate-900 uppercase">{item.product?.brand} {item.product?.model_code}</div>
+                                                        <div className="text-xs font-medium text-slate-500 mt-0.5 uppercase">{item.product?.type}</div>
                                                     </td>
-                                                    <td className="px-6 py-4 text-center text-sm font-black text-gray-400">{item.quantity}</td>
-                                                    <td className="px-6 py-4 text-right text-sm font-black text-white">${item.subtotal}</td>
+                                                    <td className="px-4 py-3 text-center text-sm font-semibold text-slate-700">{item.quantity}</td>
+                                                    <td className="px-4 py-3 text-right text-sm font-bold text-slate-900">${item.subtotal}</td>
                                                 </tr>
                                             ))}
                                         </tbody>
@@ -396,41 +394,41 @@ export default function Safe() {
                                 </div>
                             </div>
 
-                            <div className="flex justify-end mb-12">
-                                <div className="w-64 space-y-4 pt-6 border-t border-white/10">
-                                    <div className="flex justify-between text-[10px] font-black text-gray-500 uppercase tracking-widest">
-                                        <span>SUBTOTAL</span>
-                                        <span className="text-white font-mono">${selectedInvoice.subtotal}</span>
+                            <div className="flex justify-end mb-4">
+                                <div className="w-64 space-y-3 pt-4 border-t border-slate-200">
+                                    <div className="flex justify-between text-sm font-semibold text-slate-600 uppercase tracking-wider">
+                                        <span>Subtotal</span>
+                                        <span className="text-slate-900">${selectedInvoice.subtotal}</span>
                                     </div>
-                                    <div className="flex justify-between text-[10px] font-black text-red-500/60 uppercase tracking-widest">
+                                    <div className="flex justify-between text-sm font-semibold text-red-500 uppercase tracking-wider">
                                         <span>{t.invoices.discount}</span>
-                                        <span className="font-mono">-${selectedInvoice.discount}</span>
+                                        <span>-${selectedInvoice.discount}</span>
                                     </div>
-                                    <div className="flex justify-between text-[10px] font-black text-emerald-500 uppercase tracking-widest">
-                                        <span>PAID</span>
-                                        <span className="font-mono">${selectedInvoice.amount_paid}</span>
+                                    <div className="flex justify-between text-sm font-semibold text-emerald-600 uppercase tracking-wider">
+                                        <span>Paid</span>
+                                        <span>${selectedInvoice.amount_paid}</span>
                                     </div>
-                                    <div className="flex justify-between text-4xl font-black text-indigo-400 tracking-tighter pt-4 border-t border-white/5">
-                                        <span className="text-xs uppercase tracking-[0.3em] self-center">{t.common.total}</span>
+                                    <div className="flex justify-between text-2xl font-bold text-indigo-600 tracking-tight pt-3 border-t border-slate-200">
+                                        <span className="text-sm uppercase tracking-wider self-center text-slate-800">{t.common.total}</span>
                                         <span>${selectedInvoice.total}</span>
                                     </div>
                                 </div>
                             </div>
-
-                            <div className="flex gap-6 pt-6 sticky bottom-0 bg-[#0f1218]/90 backdrop-blur-md pb-6">
-                                <button
-                                    onClick={() => window.print()}
-                                    className="flex-1 bg-white/5 hover:bg-white/10 text-white py-5 rounded-3xl font-black text-xs uppercase tracking-[0.2em] transition-all border border-white/10"
-                                >
-                                    🖨️ {t.invoices.generatePdf}
-                                </button>
-                                <button
-                                    onClick={() => setSelectedInvoice(null)}
-                                    className="px-10 bg-indigo-600 hover:bg-indigo-500 text-white rounded-3xl font-black text-xs uppercase tracking-[0.2em] transition-all"
-                                >
-                                    {t.common.close}
-                                </button>
-                            </div>
+                        </div>
+                        
+                        <div className="flex gap-4 p-6 border-t border-slate-200 bg-slate-50 flex-shrink-0 no-print">
+                            <button
+                                onClick={() => window.print()}
+                                className="btn-secondary flex-1"
+                            >
+                                🖨️ {t.invoices.generatePdf}
+                            </button>
+                            <button
+                                onClick={() => setSelectedInvoice(null)}
+                                className="btn-primary px-8"
+                            >
+                                {t.common.close}
+                            </button>
                         </div>
                     </div>
                 </div>
@@ -443,9 +441,9 @@ function FilterBtn({ label, active, onClick }) {
     return (
         <button
             onClick={onClick}
-            className={`px-8 py-3 rounded-2xl text-[10px] font-black transition-all uppercase tracking-widest border ${active
-                ? 'bg-indigo-600 text-white border-indigo-500 shadow-lg shadow-indigo-600/20'
-                : 'text-gray-600 border-transparent hover:text-white hover:bg-white/5'
+            className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all uppercase tracking-wider border ${active
+                ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm'
+                : 'text-slate-600 border-transparent hover:text-slate-900 hover:bg-slate-50'
                 }`}
         >
             {label}

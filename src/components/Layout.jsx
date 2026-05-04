@@ -26,71 +26,71 @@ export default function Layout() {
     const isRtl = language === 'ar';
 
     return (
-        <div className="flex h-screen bg-[#0a0c10] text-gray-200 overflow-hidden font-sans">
+        <div className="flex h-screen bg-slate-50 text-slate-900 overflow-hidden font-sans">
             {/* Sidebar */}
-            <aside className={`w-72 relative flex flex-col bg-white/[0.01] backdrop-blur-2xl border-white/5 ${isRtl ? 'order-last border-l' : 'border-r'}`}>
+            <aside className={`w-72 relative flex flex-col bg-white border-slate-200 shadow-sm ${isRtl ? 'order-last border-l' : 'border-r'}`}>
                 <div className="p-8">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-indigo-600 rounded-xl shadow-[0_0_20px_rgba(99,102,241,0.4)] flex items-center justify-center font-bold text-xl">
+                        <div className="w-10 h-10 bg-indigo-600 rounded-xl shadow-sm flex items-center justify-center font-bold text-xl text-white">
                             O
                         </div>
                         <div>
-                            <h1 className="text-xl font-bold tracking-tight text-white">{t.appName}</h1>
-                            <p className="text-[10px] text-gray-500 uppercase tracking-widest font-semibold mt-0.5">{t.managedBy} {user?.name}</p>
+                            <h1 className="text-xl font-bold tracking-tight text-slate-900">{t.appName}</h1>
+                            <p className="text-xs text-slate-500 font-medium mt-0.5">{t.managedBy} {user?.name}</p>
                         </div>
                     </div>
                 </div>
 
-                <nav className="flex-1 px-4 space-y-2 overflow-y-auto pt-4 custom-scrollbar">
+                <nav className="flex-1 px-4 space-y-1.5 overflow-y-auto pt-4 custom-scrollbar">
                     {navItems.map((item) => (
                         <Link
                             key={item.path}
                             to={item.path}
-                            className={`flex items-center px-6 py-3.5 rounded-2xl transition-all duration-300 group ${location.pathname === item.path
-                                ? 'bg-indigo-600/10 text-indigo-400 border border-indigo-500/20 shadow-[0_0_20px_rgba(99,102,241,0.05)]'
-                                : 'text-gray-500 hover:bg-white/[0.03] hover:text-gray-200'
+                            className={`flex items-center px-4 py-3 rounded-xl transition-all duration-200 group ${location.pathname === item.path
+                                ? 'bg-indigo-50 text-indigo-700 font-semibold'
+                                : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900 font-medium'
                                 }`}
                         >
-                            <span className="font-semibold tracking-wide">{item.name}</span>
+                            <span className="tracking-wide text-sm">{item.name}</span>
                             {location.pathname === item.path && (
-                                <div className={`ml-auto w-1.5 h-1.5 rounded-full bg-indigo-500 shadow-[0_0_10px_rgba(99,102,241,1)]`}></div>
+                                <div className={`ml-auto w-1.5 h-1.5 rounded-full bg-indigo-600`}></div>
                             )}
                         </Link>
                     ))}
                 </nav>
 
-                <div className="p-6 border-t border-white/5">
+                <div className="p-6 border-t border-slate-200">
                     <button
                         onClick={handleLogout}
-                        className="w-full flex items-center px-6 py-3 text-red-400 hover:bg-red-500/10 rounded-2xl transition-colors group"
+                        className="w-full flex items-center px-4 py-3 text-red-600 hover:bg-red-50 rounded-xl transition-colors group"
                     >
-                        <span className="font-bold">{t.logout}</span>
+                        <span className="font-semibold text-sm">{t.logout}</span>
                     </button>
                 </div>
             </aside>
 
             {/* Main Content */}
             <div className="flex-1 flex flex-col overflow-hidden">
-                <header className="h-24 flex justify-between items-center px-12 bg-white/[0.01] border-b border-white/5">
-                    <h2 className="text-2xl font-bold text-white tracking-tight">
+                <header className="h-20 flex justify-between items-center px-8 bg-white border-b border-slate-200 shadow-sm z-10">
+                    <h2 className="text-xl font-bold text-slate-800 tracking-tight">
                         {navItems.find(i => i.path === location.pathname)?.name || t.appName}
                     </h2>
 
-                    <div className="flex items-center gap-6">
+                    <div className="flex items-center gap-4">
                         <button
                             onClick={toggleLanguage}
-                            className="w-12 h-12 flex items-center justify-center bg-white/5 border border-white/10 rounded-2xl hover:bg-white/10 transition-all font-bold text-xs"
+                            className="w-10 h-10 flex items-center justify-center bg-slate-50 border border-slate-200 rounded-lg hover:bg-slate-100 text-slate-600 transition-all font-semibold text-xs shadow-sm"
                         >
                             {language === 'en' ? 'AR' : 'EN'}
                         </button>
 
-                        <div className="flex items-center gap-4 bg-white/5 p-1.5 pr-6 rounded-2xl border border-white/5">
-                            <div className="w-10 h-10 bg-gradient-to-tr from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center text-sm font-bold shadow-lg">
+                        <div className="flex items-center gap-3 bg-slate-50 p-1.5 pr-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div className="w-8 h-8 bg-indigo-100 text-indigo-700 rounded-lg flex items-center justify-center text-sm font-bold">
                                 {user?.name?.[0].toUpperCase()}
                             </div>
                             <div>
-                                <p className="text-sm font-bold text-white leading-none">{user?.name}</p>
-                                <p className="text-[10px] text-gray-500 font-bold mt-1 uppercase tracking-tighter">
+                                <p className="text-sm font-bold text-slate-800 leading-none">{user?.name}</p>
+                                <p className="text-xs text-slate-500 font-medium mt-0.5 capitalize">
                                     {user?.role === 'admin' ? t.admin : t.employee}
                                 </p>
                             </div>

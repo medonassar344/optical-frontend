@@ -1,18 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Outfit", sans-serif;
-  --shadow-glass: 0 20px 50px rgba(0, 0, 0, 0.3);
+  --font-sans: "Outfit", "Inter", sans-serif;
+  --shadow-card: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+  --shadow-hover: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -2px rgba(0, 0, 0, 0.025);
 }
 
 body {
-  @apply bg-[#0a0c10] text-gray-200 antialiased selection:bg-indigo-500/30 font-sans;
+  @apply bg-slate-50 text-slate-900 antialiased selection:bg-indigo-100 selection:text-indigo-900 font-sans;
 }
 
 /* Global Scrollbar Customization */
 ::-webkit-scrollbar {
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 }
 
 ::-webkit-scrollbar-track {
@@ -20,49 +21,53 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.08);
-  border-radius: 20px;
-  border: 1px solid rgba(255, 255, 255, 0.01);
+  background: #cbd5e1;
+  border-radius: 10px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.4);
-  box-shadow: inset 0 0 6px rgba(99, 102, 241, 0.5);
+  background: #94a3b8;
 }
 
 .custom-scrollbar::-webkit-scrollbar {
-  width: 3px;
+  width: 4px;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(99, 102, 241, 0.15);
-  border-radius: 20px;
+  background: #cbd5e1;
 }
 
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(99, 102, 241, 0.6);
+  background: #94a3b8;
 }
 
-/* Glassmorphism Utilities */
-.glass-card {
-  @apply bg-white/[0.02] backdrop-blur-3xl border border-white/5 rounded-[2.5rem] shadow-glass;
+/* Enterprise SaaS Utilities */
+.card {
+  @apply bg-white border border-slate-200 rounded-xl shadow-sm transition-all duration-200;
 }
 
-.glass-pane {
-  @apply bg-black/40 backdrop-blur-3xl border border-white/10;
+.card:hover {
+  @apply shadow-md border-slate-300;
 }
 
-.text-glow {
-  text-shadow: 0 0 20px rgba(99, 102, 241, 0.5);
+.btn-primary {
+  @apply inline-flex items-center justify-center px-4 py-2 bg-indigo-600 text-white font-medium rounded-lg hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors shadow-sm;
+}
+
+.btn-secondary {
+  @apply inline-flex items-center justify-center px-4 py-2 bg-white text-slate-700 font-medium rounded-lg border border-slate-300 hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition-colors shadow-sm;
+}
+
+.input-field {
+  @apply w-full px-4 py-2 bg-white border border-slate-300 rounded-lg text-sm text-slate-900 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-shadow;
 }
 
 /* Animations */
 @keyframes reveal {
   from {
     opacity: 0;
-    transform: translateY(20px);
+    transform: translateY(10px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
@@ -70,7 +75,7 @@ body {
 }
 
 .animate-reveal {
-  animation: reveal 0.8s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  animation: reveal 0.4s ease-out forwards;
 }
 
 .stagger-1 {
