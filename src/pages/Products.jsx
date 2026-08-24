@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useLanguage } from '../context/LanguageContext';
+import ProductBadge from '../components/ProductBadge';
 
 export default function Products() {
     const { t } = useLanguage();
@@ -9,6 +10,9 @@ export default function Products() {
     const [filteredCategories, setFilteredCategories] = useState([]);
     const [showModal, setShowModal] = useState(false);
     const [editingProduct, setEditingProduct] = useState(null);
+    const [showQuickCatModal, setShowQuickCatModal] = useState(false);
+    const [quickCatName, setQuickCatName] = useState('');
+    const [quickCatSaving, setQuickCatSaving] = useState(false);
     const [formData, setFormData] = useState({
         type: 'frames',
         category_id: '',
@@ -60,6 +64,26 @@ export default function Products() {
             wholesale_price: product.wholesale_price || ''
         });
         setShowModal(true);
+    };
+
+    const handleAddQuickCategory = async () => {
+        if (!quickCatName.trim()) return;
+        setQuickCatSaving(true);
+        try {
+            const { data } = await api.post('/categories', {
+                name: quickCatName.trim(),
+                type: formData.type,
+                alert_quantity: 5
+            });
+            await fetchCategories();
+            setFormData(prev => ({ ...prev, category_id: String(data.id) }));
+            setQuickCatName('');
+            setShowQuickCatModal(false);
+        } catch (e) {
+            alert(t.categories.failedSave);
+        } finally {
+            setQuickCatSaving(false);
+        }
     };
 
     const handleDelete = async (id) => {
@@ -160,23 +184,13 @@ export default function Products() {
                                     )}
                                 </td>
                                 <td className="px-6 py-4">
-                                    <div className="text-sm font-semibold text-slate-900 mb-1">
-                                        {product.category?.name || product.brand}
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <span className="text-xs text-slate-500 font-medium">{product.model_code}</span>
-                                        <span className="text-xs text-indigo-500 font-medium">#{product.id}</span>
-                                    </div>
+                                    <ProductBadge product={product} />
                                 </td>
                                 <td className="px-6 py-4">
                                     <div className="flex flex-col gap-1">
-                                        <span className="inline-flex items-center w-fit px-2 py-0.5 rounded text-xs font-medium bg-slate-100 text-slate-800">
-                                            {t.products.types[product.type] || product.type}
-                                        </span>
+                                        <span className="text-xs text-slate-500">{t.products.types[product.type] || product.type}</span>
                                         {product.material && (
-                                            <span className="text-xs text-slate-500">
-                                                Mat: {product.material}
-                                            </span>
+                                            <span className="text-xs text-slate-500">Mat: {product.material}</span>
                                         )}
                                     </div>
                                 </td>
@@ -243,14 +257,23 @@ export default function Products() {
                                         </select>
                                     </div>
                                     <div>
-                                        <label className="block text-sm font-medium text-slate-700 mb-1">{t.products.category}</label>
+                                        <div className="flex justify-between items-center mb-1">
+                                            <label className="block text-sm font-medium text-slate-700">{t.products.category}</label>
+                                            <button
+                                                type="button"
+                                                onClick={() => { setQuickCatName(''); setShowQuickCatModal(true); }}
+                                                className="flex items-center gap-1 text-xs font-bold text-indigo-600 hover:text-indigo-800 transition-colors"
+                                            >
+                                                <span className="text-base leading-none">+</span> {t.categories.addCategory}
+                                            </button>
+                                        </div>
                                         <select
                                             className="input-field cursor-pointer"
                                             value={formData.category_id}
                                             onChange={e => setFormData({ ...formData, category_id: e.target.value })}
                                             required
                                         >
-                                            <option value="">{t.categories.newCategory}</option>
+                                            <option value="">{t.common.search}</option>
                                             {filteredCategories.map(cat => (
                                                 <option key={cat.id} value={cat.id}>{cat.name}</option>
                                             ))}
@@ -391,6 +414,59 @@ export default function Products() {
                                 </button>
                             </div>
                         </form>
+                    </div>
+                </div>
+            )}
+
+            {/* Quick Add Category Modal */}
+            {showQuickCatModal && (
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60] animate-reveal">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+                        <div className="px-6 py-5 border-b border-slate-200 flex justify-between items-center">
+                            <div>
+                                <h3 className="text-base font-bold text-slate-900">{t.categories.addCategory}</h3>
+                                <p className="text-xs text-slate-400 mt-0.5 font-medium">
+                                    {t.products.types[formData.type] || formData.type}
+                                </p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowQuickCatModal(false)}
+                                className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all text-lg"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">{t.categories.name}</label>
+                                <input
+                                    className="input-field"
+                                    placeholder="e.g. Metal, Plastic..."
+                                    value={quickCatName}
+                                    onChange={e => setQuickCatName(e.target.value)}
+                                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddQuickCategory(); } }}
+                                    autoFocus
+                                />
+                            </div>
+                            <div className="flex gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowQuickCatModal(false)}
+                                    className="btn-secondary flex-1"
+                                >
+                                    {t.common.cancel}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleAddQuickCategory}
+                                    disabled={quickCatSaving || !quickCatName.trim()}
+                                    className="btn-primary flex-1"
+                                >
+                                    {quickCatSaving ? '...' : t.common.save}
+                                </button>
+                            </div>
+                        </div>
                     </div>
                 </div>
             )}

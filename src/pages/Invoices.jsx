@@ -1,15 +1,193 @@
 import { useEffect, useState, useMemo } from 'react';
 import api from '../api/axios';
+import ProductBadge from '../components/ProductBadge';
 import { useLanguage } from '../context/LanguageContext';
 
+// Practical (Financial) print layout
+function PracticalPrintLayout({ invoice, language }) {
+    if (!invoice) return null;
+    const isRtl = language === 'ar';
+    return (
+        <div className="p-6 bg-white text-black text-sm leading-relaxed" style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
+            <div className="text-center border-b-2 border-black pb-4 mb-6">
+                <h1 className="text-2xl font-black">{isRtl ? 'فاتورة مبيعات' : 'Sales Invoice'}</h1>
+                <p className="text-xs font-bold mt-1">{isRtl ? `رقم الفاتورة: ORD-#${invoice.id}` : `Invoice ID: ORD-#${invoice.id}`}</p>
+                <p className="text-xs mt-0.5">{isRtl ? 'التاريخ' : 'Date'}: {new Date(invoice.created_at).toLocaleString()}</p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+                <div>
+                    <span className="font-bold text-gray-600 block text-xs">{isRtl ? 'العميل' : 'Customer'}:</span>
+                    <span className="font-extrabold text-black text-sm">{invoice.customer?.name || (isRtl ? 'ضيف' : 'Guest')}</span>
+                </div>
+                {invoice.customer?.phone && (
+                    <div className={isRtl ? 'text-left' : 'text-right'}>
+                        <span className="font-bold text-gray-600 block text-xs">{isRtl ? 'رقم الهاتف' : 'Phone'}:</span>
+                        <span className="font-extrabold text-black text-sm">{invoice.customer.phone}</span>
+                    </div>
+                )}
+            </div>
+
+            <div className="border-b-2 border-black mb-6">
+                <table className="w-full text-right text-xs">
+                    <thead>
+                        <tr className="border-b border-black font-black">
+                            <th className={`pb-2 ${isRtl ? 'text-right' : 'text-left'}`}>{isRtl ? 'المنتج' : 'Product'}</th>
+                            <th className="pb-2 text-center">{isRtl ? 'الكمية' : 'Qty'}</th>
+                            <th className={`pb-2 ${isRtl ? 'text-left' : 'text-right'}`}>{isRtl ? 'السعر' : 'Price'}</th>
+                        </tr>
+                    </thead>
+                    <tbody className="divide-y divide-gray-200">
+                        {invoice.items.map(item => (
+                            <tr key={item.id} className="py-2">
+                                <td className={`py-2 ${isRtl ? 'text-right' : 'text-left'}`}>
+                                    <div className="font-bold uppercase text-black">{item.product?.brand} {item.product?.model_code}</div>
+                                    <div className="text-[10px] text-gray-500 uppercase">{item.product?.type}</div>
+                                </td>
+                                <td className="py-2 text-center font-bold text-black">{item.quantity}</td>
+                                <td className={`py-2 font-bold text-black ${isRtl ? 'text-left' : 'text-right'}`}>${item.subtotal}</td>
+                            </tr>
+                        ))}
+                    </tbody>
+                </table>
+            </div>
+
+            <div className="flex justify-end">
+                <div className="w-64 space-y-2 border-t border-gray-300 pt-3 text-xs">
+                    <div className="flex justify-between">
+                        <span>{isRtl ? 'المجموع الفرعي:' : 'Subtotal:'}</span>
+                        <span className="font-bold">${invoice.subtotal}</span>
+                    </div>
+                    {parseFloat(invoice.discount) > 0 && (
+                        <div className="flex justify-between text-red-600">
+                            <span>{isRtl ? 'الخصم:' : 'Discount:'}</span>
+                            <span className="font-bold">-${invoice.discount}</span>
+                        </div>
+                    )}
+                    <div className="flex justify-between border-t border-black pt-2 font-black text-sm">
+                        <span>{isRtl ? 'المجموع الكلي:' : 'Total:'}</span>
+                        <span>${invoice.total}</span>
+                    </div>
+                    <div className="flex justify-between text-emerald-700">
+                        <span>{isRtl ? 'المدفوع:' : 'Paid:'}</span>
+                        <span className="font-bold">${invoice.amount_paid}</span>
+                    </div>
+                    {invoice.balance > 0 && (
+                        <div className="flex justify-between text-orange-600 font-bold">
+                            <span>{isRtl ? 'المتبقي:' : 'Balance:'}</span>
+                            <span>${invoice.balance}</span>
+                        </div>
+                    )}
+                </div>
+            </div>
+        </div>
+    );
+}
+
+// Prescription print layout
+function PrescriptionPrintLayout({ invoice, language }) {
+    if (!invoice || !invoice.customer) return null;
+    const isRtl = language === 'ar';
+    const medInfo = invoice.customer.medical_info;
+    return (
+        <div className="p-6 bg-white text-black text-sm leading-relaxed" style={{ direction: isRtl ? 'rtl' : 'ltr' }}>
+            <div className="text-center border-b-2 border-black pb-4 mb-6">
+                <h1 className="text-2xl font-black">{isRtl ? 'كارت كشف قياسات النظر' : 'Vision Prescription Card'}</h1>
+                <p className="text-xs font-bold mt-1">{isRtl ? `العميل: ${invoice.customer.name}` : `Customer: ${invoice.customer.name}`}</p>
+                {invoice.customer.phone && <p className="text-xs mt-0.5">{isRtl ? 'الهاتف' : 'Phone'}: {invoice.customer.phone}</p>}
+                <p className="text-xs mt-0.5">{isRtl ? 'التاريخ' : 'Date'}: {new Date(invoice.created_at).toLocaleDateString()}</p>
+            </div>
+
+            <div className="border border-black rounded-lg p-4 mb-6">
+                <div className="flex justify-between items-center mb-4 border-b border-gray-200 pb-2">
+                    <span className="font-black text-xs">{isRtl ? 'قياسات كشف النظر' : 'Vision Measurements'}</span>
+                    <div className="flex items-center gap-2">
+                        <span className="text-[10px] font-bold text-gray-500">IPD</span>
+                        <div className="border border-black rounded px-2 py-0.5 text-xs font-bold">
+                            {medInfo?.ipd || '0.00'}
+                        </div>
+                    </div>
+                </div>
+
+                <div className="space-y-3">
+                    <div className="grid grid-cols-5 gap-2 text-[10px] font-bold text-gray-500 text-center uppercase">
+                        <div className="col-span-1"></div>
+                        <div>SPH</div>
+                        <div>CYL</div>
+                        <div>AXIS</div>
+                        <div>ADD</div>
+                    </div>
+
+                    {[
+                        { key: 'od', label: isRtl ? 'العين اليمنى (OD)' : 'Right Eye (OD)' },
+                        { key: 'os', label: isRtl ? 'العين اليسرى (OS)' : 'Left Eye (OS)' }
+                    ].map(eye => (
+                        <div key={eye.key} className="grid grid-cols-5 gap-2 items-center text-center">
+                            <span className="text-[10px] font-bold">{eye.label}</span>
+                            <div className="border border-gray-300 rounded py-0.5 text-xs font-bold">
+                                {medInfo?.[eye.key]?.sph || '0.00'}
+                            </div>
+                            <div className="border border-gray-300 rounded py-0.5 text-xs font-bold">
+                                {medInfo?.[eye.key]?.cyl || '0.00'}
+                            </div>
+                            <div className="border border-gray-300 rounded py-0.5 text-xs font-bold">
+                                {medInfo?.[eye.key]?.axis || '0'}
+                            </div>
+                            <div className="border border-gray-300 rounded py-0.5 text-xs font-bold">
+                                {medInfo?.[eye.key]?.add || '0.00'}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            </div>
+
+            {invoice.items.some(item => item.product?.type === 'lenses' || item.product?.type === 'contactLens' || item.lens_notes) && (
+                <div className="border-t border-black pt-4">
+                    <h3 className="text-xs font-bold mb-3 uppercase tracking-wider">{isRtl ? 'تفاصيل العدسات المطلوبة' : 'Requested Lenses Details'}:</h3>
+                    <div className="space-y-3">
+                        {invoice.items.filter(item => item.product?.type === 'lenses' || item.product?.type === 'contactLens' || item.lens_notes).map(item => (
+                            <div key={item.id} className="border border-gray-300 rounded-lg p-3">
+                                <div className="flex justify-between items-center mb-1 font-bold text-xs">
+                                    <span className="uppercase">{item.product?.brand} {item.product?.model_code}</span>
+                                    <span>{isRtl ? `الكمية: ${item.quantity}` : `Qty: ${item.quantity}`}</span>
+                                </div>
+                                {item.lens_notes && (
+                                    <div className="text-xs text-gray-700 bg-gray-50 border border-gray-100 rounded p-2 whitespace-pre-wrap mt-2">
+                                        {item.lens_notes}
+                                    </div>
+                                )}
+                            </div>
+                        ))}
+                    </div>
+                </div>
+            )}
+        </div>
+    );
+}
+
 export default function Invoices() {
-    const { t } = useLanguage();
+    const { t, language } = useLanguage();
     const [invoices, setInvoices] = useState([]);
     const [loading, setLoading] = useState(true);
     const [selectedInvoice, setSelectedInvoice] = useState(null);
     const [searchTerm, setSearchTerm] = useState('');
     const [expandedMonths, setExpandedMonths] = useState({});
     const [expandedDays, setExpandedDays] = useState({});
+    const [printType, setPrintType] = useState('practical');
+  const [showPrintModal, setShowPrintModal] = useState(false);
+    const [showPrintOptions, setShowPrintOptions] = useState(false);
+    const [selectedPrints, setSelectedPrints] = useState({
+        practical: false,
+        prescription: false,
+        comprehensive: false,
+    });
+
+    const triggerPrint = (type) => {
+        setPrintType(type);
+        setTimeout(() => {
+            window.print();
+        }, 50);
+    };
 
     useEffect(() => {
         fetchInvoices();
@@ -296,8 +474,7 @@ export default function Invoices() {
                                             {selectedInvoice.items.map(item => (
                                                 <tr key={item.id} className="hover:bg-slate-50">
                                                     <td className="px-4 py-3">
-                                                        <div className="text-sm font-semibold text-slate-900 uppercase">{item.product?.brand} {item.product?.model_code}</div>
-                                                        <div className="text-xs font-medium text-slate-500 mt-0.5 uppercase">{item.product?.type}</div>
+                                                        <ProductBadge product={item.product} />
                                                     </td>
                                                     <td className="px-4 py-3 text-center text-sm font-semibold text-slate-700">{item.quantity}</td>
                                                     <td className="px-4 py-3 text-right text-sm font-bold text-slate-900">${item.subtotal}</td>
@@ -358,15 +535,15 @@ export default function Invoices() {
                         </div>
 
                         <div className="flex gap-4 p-6 border-t border-slate-200 bg-slate-50 flex-shrink-0 no-print">
-                            <button
-                                onClick={() => window.print()}
-                                className="btn-secondary flex-1"
-                            >
-                                🖨️ {t.invoices.generatePdf}
-                            </button>
+                        <button
+                            onClick={() => setShowPrintOptions(true)}
+                            className="btn-primary flex-1"
+                        >
+                            🖨️ {t.common.print}
+                        </button>
                             <button
                                 onClick={() => setSelectedInvoice(null)}
-                                className="btn-primary px-8"
+                                className="btn-primary px-8 ml-2"
                             >
                                 {t.common.dismiss}
                             </button>
@@ -374,6 +551,96 @@ export default function Invoices() {
                     </div>
                 </div>
             )}
+{/* Print Options Modal */}
+{showPrintOptions && (
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-70 animate-reveal">
+        <div className="bg-white rounded-xl shadow-lg max-w-sm w-full p-6">
+            <h3 className="text-xl font-bold text-slate-900 mb-4 text-center">اختر نسخة الطباعة</h3>
+            <div className="flex flex-col gap-3">
+                <label className="flex items-center space-x-2">
+                    <input type="checkbox" checked={selectedPrints.practical} onChange={e => setSelectedPrints({ ...selectedPrints, practical: e.target.checked })} className="form-checkbox" />
+                    <span>طباعة عملية</span>
+                </label>
+                <label className="flex items-center space-x-2">
+                    <input type="checkbox" checked={selectedPrints.prescription} onChange={e => setSelectedPrints({ ...selectedPrints, prescription: e.target.checked })} className="form-checkbox" />
+                    <span>طباعة وصفة</span>
+                </label>
+                <label className="flex items-center space-x-2">
+                    <input type="checkbox" checked={selectedPrints.comprehensive} onChange={e => setSelectedPrints({ ...selectedPrints, comprehensive: e.target.checked })} className="form-checkbox" />
+                    <span>طباعة شاملة</span>
+                </label>
+                <div className="flex gap-2 mt-4">
+                    <button
+                        className="btn-primary flex-1"
+                        onClick={() => {
+                            const types = Object.entries(selectedPrints)
+                                .filter(([_, v]) => v)
+                                .map(([k]) => k);
+                            types.forEach((type, idx) => {
+                                setTimeout(() => triggerPrint(type), idx * 200);
+                            });
+                            setShowPrintOptions(false);
+                        }}
+                        disabled={Object.values(selectedPrints).every(v => !v)}
+                    >
+                        طباعة مختارة
+                    </button>
+                    <button
+                        className="btn-secondary flex-1"
+                        onClick={() => setShowPrintOptions(false)}
+                    >
+                        إلغاء
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+)}
+{showPrintModal && (
+    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center z-50 animate-reveal">
+        <div className="bg-white rounded-xl shadow-lg max-w-sm w-full p-6">
+            <h3 className="text-xl font-bold text-slate-900 mb-4 text-center">اختر نوع الطباعة</h3>
+            <div className="flex flex-col gap-3">
+                <button
+                    className="btn-primary"
+                    onClick={() => {
+                        setPrintType('practical');
+                        setShowPrintModal(false);
+                        triggerPrint('practical');
+                    }}
+                >
+                    💼 طباعة عملية
+                </button>
+                <button
+                    className="btn-primary"
+                    onClick={() => {
+                        setPrintType('prescription');
+                        setShowPrintModal(false);
+                        triggerPrint('prescription');
+                    }}
+                >
+                    👁️ طباعة وصفة
+                </button>
+                <button
+                    className="btn-primary"
+                    onClick={() => {
+                        setPrintType('comprehensive');
+                        setShowPrintModal(false);
+                        triggerPrint('comprehensive');
+                    }}
+                >
+                    📜 طباعة شاملة
+                </button>
+                <button
+                    className="btn-secondary mt-2"
+                    onClick={() => setShowPrintModal(false)}
+                >
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+)}
         </div>
     );
 }

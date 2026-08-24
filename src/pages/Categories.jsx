@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useLanguage } from '../context/LanguageContext';
+import { on, off } from '../utils/eventBus';
 
 export default function Categories() {
     const { t } = useLanguage();
@@ -15,6 +16,9 @@ export default function Categories() {
 
     useEffect(() => {
         fetchCategories();
+        const handler = () => fetchCategories();
+        on('categoryCreated', handler);
+        return () => off('categoryCreated', handler);
     }, []);
 
     const fetchCategories = async () => {
@@ -111,10 +115,8 @@ export default function Categories() {
                                             <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
                                                 🏆
                                             </div>
-                                            <div>
-                                                <div className="text-sm font-semibold text-slate-900 leading-none">
-                                                    {category.top_seller.brand} {category.top_seller.model_code}
-                                                </div>
+                                            <div className="min-w-0">
+                                                <ProductBadge product={category.top_seller} />
                                                 <div className="flex items-center gap-2 mt-1">
                                                     <span className="text-xs font-medium text-indigo-600">
                                                         {category.top_seller.total_sold || 0} units

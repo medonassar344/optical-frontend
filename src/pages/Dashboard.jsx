@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import api from '../api/axios';
 import { useLanguage } from '../context/LanguageContext';
+import ProductBadge from '../components/ProductBadge';
 import {
     Chart as ChartJS,
     CategoryScale,
@@ -234,12 +235,10 @@ export default function Dashboard() {
                                 <div className="space-y-3 pl-4">
                                     {(cat.top_items || []).map((item, iIdx) => (
                                         <div key={iIdx} className="flex justify-between items-center group/item">
-                                            <div className="flex flex-col">
-                                                <span className="text-sm font-semibold text-slate-900 transition-colors">
-                                                    {item.brand} {item.model_code}
-                                                </span>
-                                                <span className="text-xs text-slate-500 font-medium mt-0.5">${item.price}</span>
-                                            </div>
+                                            <div className="min-w-0">
+                                    <ProductBadge product={item} />
+                                    <span className="text-xs text-slate-500 font-medium mt-2 block">${item.price}</span>
+                                </div>
                                             <div className="text-right">
                                                 <div className="text-sm font-bold text-indigo-600">{item.total_sold} <span className="text-xs text-slate-500 font-medium">{t.dashboard.units}</span></div>
                                             </div>
@@ -265,8 +264,7 @@ export default function Dashboard() {
                                     0{idx + 1}
                                 </div>
                                 <div className="flex-1 min-w-0">
-                                    <p className="text-sm font-bold text-slate-900 truncate">{product.brand} {product.model_code}</p>
-                                    <p className="text-xs font-medium text-slate-500 mt-0.5">{product.type}</p>
+                                    <ProductBadge product={product} />
                                 </div>
                                 <div className="text-right">
                                     <p className="text-sm font-bold text-purple-600">{product.total_sold} <span className="text-xs text-slate-500 font-medium">{t.dashboard.units}</span></p>

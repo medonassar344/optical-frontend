@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react';
 import api from '../api/axios';
 import CustomerForm from '../components/CustomerForm';
+import ProductBadge from '../components/ProductBadge';
 import { useLanguage } from '../context/LanguageContext';
-
+import { emit } from '../utils/eventBus';
 export default function Sales() {
     const { t } = useLanguage();
     const [products, setProducts] = useState([]);
@@ -16,6 +17,12 @@ export default function Sales() {
     const [showCustomerModal, setShowCustomerModal] = useState(false);
     const [selectedType, setSelectedType] = useState('all');
     const [amountPaid, setAmountPaid] = useState('');
+    // Quick add category state
+    const [showQuickCatModal, setShowQuickCatModal] = useState(false);
+    const [showPrintModal, setShowPrintModal] = useState(false);
+    const [selectedPrints, setSelectedPrints] = useState({ practical: false, prescription: false, comprehensive: false });
+    const [quickCatName, setQuickCatName] = useState('');
+    const [quickCatSaving, setQuickCatSaving] = useState(false);
 
     useEffect(() => {
         fetchProducts();
@@ -52,6 +59,8 @@ export default function Sales() {
                 product_id: product.id,
                 brand: product.brand,
                 model: product.model_code,
+                type: product.type,
+                category: product.category?.name || product.category || '',
                 price: parseFloat(product.price),
                 quantity: quantity,
                 subtotal: parseFloat(product.price) * quantity
@@ -107,12 +116,8 @@ export default function Sales() {
                 amount_paid: amountPaid !== '' ? parseFloat(amountPaid) : calculateTotal(),
                 payment_method: 'cash'
             });
-            alert(t.sales.saleSuccess);
-            setCart([]);
-            setSelectedCustomer(null);
-            setCustomerSearch('');
-            setAmountPaid('');
-            fetchProducts();
+            // Show print modal FIRST before clearing cart
+            setShowPrintModal(true);
         } catch (e) {
             console.error(e);
             alert(t.sales.saleFailed + ': ' + (e.response?.data?.message || t.dashboard.noData));
@@ -121,21 +126,41 @@ export default function Sales() {
         }
     };
 
-    const handleNewCustomer = async (formData) => {
+    const handleAfterPrint = () => {
+        setShowPrintModal(false);
+        setCart([]);
+        setSelectedCustomer(null);
+        setCustomerSearch('');
+        setAmountPaid('');
+        fetchProducts();
+    };
+
+    const handleAddQuickCategory = async () => {
+        if (!quickCatName.trim()) return;
+        setQuickCatSaving(true);
         try {
-            const { data } = await api.post('/customers', formData);
-            setCustomers([...customers, data]);
-            selectCustomer(data);
-            setShowCustomerModal(false);
+            const { data } = await api.post('/categories', {
+                name: quickCatName.trim(),
+                type: selectedType !== 'all' ? selectedType : 'frames', // fallback to frames
+                alert_quantity: 5
+            });
+            // Emit event to notify other components (e.g., Categories page) of new category
+            emit('categoryCreated', data);
+            setQuickCatName('');
+            setShowQuickCatModal(false);
         } catch (e) {
-            console.error(e);
-            alert(t.customers.failedSave);
+            alert(t.categories.failedSave || 'Failed to save category');
+        } finally {
+            setQuickCatSaving(false);
         }
     };
 
     const filteredProducts = products.filter(p => {
-        const matchesSearch = p.brand.toLowerCase().includes(search.toLowerCase()) ||
-            p.model_code?.toLowerCase().includes(search.toLowerCase()) ||
+        const lowerSearch = search.toLowerCase();
+        const matchesSearch = p.brand?.toLowerCase().includes(lowerSearch) ||
+            p.model_code?.toLowerCase().includes(lowerSearch) ||
+            p.type?.toLowerCase().includes(lowerSearch) ||
+            (p.category?.name || '').toLowerCase().includes(lowerSearch) ||
             p.barcode?.includes(search);
 
         const matchesType = selectedType === 'all' || p.type === selectedType;
@@ -175,6 +200,14 @@ export default function Sales() {
                                 {t.nav[type] || t.products.types?.[type] || type}
                             </button>
                         ))}
+                        {/* Quick Add Category Button */}
+                        <button
+                            type="button"
+                            onClick={() => setShowQuickCatModal(true)}
+                            className="flex items-center gap-1 px-3 py-1 bg-indigo-100 text-indigo-700 rounded hover:bg-indigo-200 transition"
+                        >
+                            <span className="text-base leading-none">+</span> {t.categories.addCategory}
+                        </button>
                     </div>
                 </div>
 
@@ -186,12 +219,8 @@ export default function Sales() {
                             style={{ animationDelay: `${idx * 0.03}s` }}
                         >
                             <div className="flex justify-between items-start mb-4">
-                                <div className="z-10 min-w-0">
-                                    <h3 className="font-bold text-slate-900 text-base group-hover:text-indigo-600 transition-colors uppercase tracking-tight leading-tight mb-1 truncate">
-                                        {product.brand}
-                                    </h3>
-                                    <p className="text-[10px] text-indigo-600 font-bold uppercase tracking-widest mb-1 bg-indigo-50 inline-block px-2 py-0.5 rounded-md">{product.category?.name}</p>
-                                    <p className="text-xs text-slate-500 font-medium">{product.model_code}</p>
+                                <div className="min-w-0">
+                                    <ProductBadge product={product} />
                                 </div>
                                 {product.image_path ? (
                                     <img
@@ -328,8 +357,8 @@ export default function Sales() {
                         {cart.map(item => (
                             <div key={item.product_id} className="flex justify-between items-center group animate-reveal border-b border-slate-50 pb-4 last:border-0 last:pb-0">
                                 <div className="min-w-0 flex-1">
-                                    <h4 className="font-bold text-slate-900 text-sm truncate uppercase tracking-tight">{item.brand} {item.model}</h4>
-                                    <div className="flex items-center gap-2 mt-1.5">
+                                    <ProductBadge product={item} />
+                                    <div className="flex items-center gap-2 mt-2">
                                         <div className="relative">
                                             <span className="absolute left-2 top-0.5 text-slate-400 text-xs">$</span>
                                             <input
@@ -411,6 +440,116 @@ export default function Sales() {
                     </div>
                 </div>
             )}
+            {/* Quick Add Category Modal */}
+            {showQuickCatModal && (
+                <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-[60] animate-reveal">
+                    <div className="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden">
+                        <div className="px-6 py-5 border-b border-slate-200 flex justify-between items-center">
+                            <div>
+                                <h3 className="text-base font-bold text-slate-900">{t.categories.addCategory}</h3>
+                                <p className="text-xs text-slate-400 mt-0.5 font-medium">{selectedType !== 'all' ? selectedType : 'frames'}</p>
+                            </div>
+                            <button
+                                type="button"
+                                onClick={() => setShowQuickCatModal(false)}
+                                className="w-8 h-8 flex items-center justify-center rounded-lg bg-slate-100 text-slate-500 hover:bg-slate-200 transition-all text-lg"
+                            >
+                                &times;
+                            </button>
+                        </div>
+                        <div className="p-6 space-y-4">
+                            <div>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">{t.categories.name}</label>
+                                <input
+                                    className="input-field"
+                                    placeholder="e.g. Metal, Plastic..."
+                                    value={quickCatName}
+                                    onChange={e => setQuickCatName(e.target.value)}
+                                    onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); handleAddQuickCategory(); } }}
+                                    autoFocus
+                                />
+                            </div>
+                            <div className="flex gap-3 pt-2">
+                                <button
+                                    type="button"
+                                    onClick={() => setShowQuickCatModal(false)}
+                                    className="btn-secondary flex-1"
+                                >
+                                    {t.common.cancel}
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={handleAddQuickCategory}
+                                    disabled={quickCatSaving || !quickCatName.trim()}
+                                    className="btn-primary flex-1"
+                                >
+                                    {quickCatSaving ? '...' : t.common.save}
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            )}
+{/* Print Choice Modal - Checkbox Style */}
+{showPrintModal && (
+    <div className="fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center z-[9999] animate-reveal">
+        <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-200">
+            <h3 className="text-xl font-bold text-slate-900 mb-2 text-center">🖨️ خيارات الطباعة</h3>
+            <p className="text-sm text-slate-500 text-center mb-5">اختر النسخ التي تريد طباعتها</p>
+            <div className="flex flex-col gap-3 mb-6">
+                <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                    <input
+                        type="checkbox"
+                        checked={selectedPrints.practical}
+                        onChange={e => setSelectedPrints(p => ({ ...p, practical: e.target.checked }))}
+                        className="w-4 h-4 accent-indigo-600"
+                    />
+                    <span className="text-sm font-semibold text-slate-800">💼 فاتورة مالية (عملية)</span>
+                </label>
+                <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                    <input
+                        type="checkbox"
+                        checked={selectedPrints.prescription}
+                        onChange={e => setSelectedPrints(p => ({ ...p, prescription: e.target.checked }))}
+                        className="w-4 h-4 accent-indigo-600"
+                    />
+                    <span className="text-sm font-semibold text-slate-800">👁️ كارت قياسات النظر</span>
+                </label>
+                <label className="flex items-center gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition-all">
+                    <input
+                        type="checkbox"
+                        checked={selectedPrints.comprehensive}
+                        onChange={e => setSelectedPrints(p => ({ ...p, comprehensive: e.target.checked }))}
+                        className="w-4 h-4 accent-indigo-600"
+                    />
+                    <span className="text-sm font-semibold text-slate-800">📜 طباعة شاملة</span>
+                </label>
+            </div>
+            <div className="flex gap-3">
+                <button
+                    className="btn-primary flex-1"
+                    disabled={!Object.values(selectedPrints).some(v => v)}
+                    onClick={() => {
+                        const types = Object.entries(selectedPrints).filter(([, v]) => v).map(([k]) => k);
+                        types.forEach((type, idx) => {
+                            setTimeout(() => window.print(), idx * 300);
+                        });
+                        setSelectedPrints({ practical: false, prescription: false, comprehensive: false });
+                        handleAfterPrint();
+                    }}
+                >
+                    طباعة المختار
+                </button>
+                <button
+                    className="btn-secondary flex-1"
+                    onClick={handleAfterPrint}
+                >
+                    بدون طباعة
+                </button>
+            </div>
+        </div>
+    </div>
+)}
         </div>
     );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useState, useMemo } from 'react';
 import api from '../api/axios';
+import ProductBadge from '../components/ProductBadge';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Safe() {
@@ -382,8 +383,7 @@ export default function Safe() {
                                             {selectedInvoice.items.map(item => (
                                                 <tr key={item.id} className="hover:bg-slate-50">
                                                     <td className="px-4 py-3">
-                                                        <div className="text-sm font-semibold text-slate-900 uppercase">{item.product?.brand} {item.product?.model_code}</div>
-                                                        <div className="text-xs font-medium text-slate-500 mt-0.5 uppercase">{item.product?.type}</div>
+                                                        <ProductBadge product={item.product} />
                                                     </td>
                                                     <td className="px-4 py-3 text-center text-sm font-semibold text-slate-700">{item.quantity}</td>
                                                     <td className="px-4 py-3 text-right text-sm font-bold text-slate-900">${item.subtotal}</td>

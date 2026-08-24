@@ -1,6 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import api from '../api/axios';
 import CustomerForm from '../components/CustomerForm';
+import ProductBadge from '../components/ProductBadge';
 import { useLanguage } from '../context/LanguageContext';
 
 export default function Customers() {
@@ -23,7 +24,7 @@ export default function Customers() {
     const filteredCustomers = useMemo(() => {
         return customers.filter(c =>
             c.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-            c.phone.includes(searchQuery)
+            (c.phone && c.phone.includes(searchQuery))
         );
     }, [customers, searchQuery]);
 
@@ -218,10 +219,7 @@ export default function Customers() {
                                                             {invoice.items.map(item => (
                                                                 <tr key={item.id}>
                                                                     <td className="py-3">
-                                                                        <div className="text-sm font-semibold text-slate-800">
-                                                                            {item.product?.brand || 'Unknown'} {item.product?.model_code}
-                                                                        </div>
-                                                                        <div className="text-xs font-medium text-slate-500 mt-0.5">{item.product?.type}</div>
+                                                                        <ProductBadge product={item.product} />
                                                                     </td>
                                                                     <td className="py-3 text-center text-sm text-slate-600">{item.quantity}</td>
                                                                     <td className="py-3 text-right text-sm text-slate-600">${item.price}</td>
